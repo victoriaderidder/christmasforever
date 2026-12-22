@@ -7,9 +7,10 @@ interface StoryProps {
   story: string;
   italic?: boolean;
   hideButton?: boolean;
+  onClick?: () => void;
 }
 
-const Story: FC<StoryProps> = ({ story, italic, hideButton }) => {
+const Story: FC<StoryProps> = ({ story, italic, hideButton, onClick }) => {
   const containerStyle: React.CSSProperties = {
     fontSize: "1.6rem",
     lineHeight: 1.4,
@@ -31,7 +32,7 @@ const Story: FC<StoryProps> = ({ story, italic, hideButton }) => {
   };
 
   return (
-    <div style={containerStyle}>
+    <div style={containerStyle} onClick={onClick}>
       <span style={textStyle} data-journey-advance="true">
         {story}
       </span>

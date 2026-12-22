@@ -1,0 +1,202 @@
+.puzzle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.guessBoard {
+  display: grid;
+  gap: 5px;
+  width: min(100%, 250px);
+  margin: 0 auto;
+}
+
+.guessRow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.tile {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #59615e;
+  color: #fff;
+  font-family: "Courier New", monospace;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.tileFilled {
+  border-color: #9da69f;
+}
+
+.tileActive {
+  position: relative;
+  border-color: #39d353;
+  box-shadow: 0 0 8px rgb(57 211 83 / 45%);
+}
+
+.tileActive::after {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  width: 2px;
+  height: 60%;
+  background: #39d353;
+  content: "";
+  animation: wordleCursorBlink 1s steps(2, start) infinite;
+}
+
+.tileCorrect,
+.tilePresent,
+.tileAbsent {
+  border-color: transparent;
+}
+
+.tileCorrect {
+  background: transparent;
+}
+
+.tilePresent {
+  background: transparent;
+}
+
+.tileAbsent {
+  background: #3a3a3c;
+}
+
+.statusBell {
+  position: relative;
+  display: grid;
+  width: 78%;
+  height: 78%;
+  place-items: center;
+  border: 1px solid rgb(0 0 0 / 28%);
+  border-radius: 48% 48% 20% 20% / 42% 42% 28% 28%;
+  box-shadow:
+    inset -3px -3px 4px rgb(0 0 0 / 20%),
+    0 1px 3px rgb(0 0 0 / 35%);
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.statusBell::before {
+  position: absolute;
+  top: -9%;
+  left: 40%;
+  width: 20%;
+  height: 12%;
+  border: 1px solid rgb(0 0 0 / 28%);
+  border-radius: 50% 50% 0 0;
+  background: inherit;
+  content: "";
+}
+
+.statusBell::after {
+  position: absolute;
+  bottom: 7%;
+  left: -8%;
+  width: 116%;
+  height: 12%;
+  border-radius: 50%;
+  border-bottom: 1px solid rgb(0 0 0 / 35%);
+  background: inherit;
+  content: "";
+}
+
+.bellCorrect {
+  background: #538d4e;
+  color: #fff;
+}
+
+.bellPresent {
+  background: #d4bd49;
+  color: #241f0a;
+}
+
+.winningRow .statusBell {
+  transform-origin: 50% 0;
+  animation: bellRing 400ms ease-in-out infinite alternate;
+}
+
+.winningRow .tile:nth-child(2) .statusBell {
+  animation-delay: 80ms;
+}
+
+.winningRow .tile:nth-child(3) .statusBell {
+  animation-delay: 160ms;
+}
+
+.winningRow .tile:nth-child(4) .statusBell {
+  animation-delay: 240ms;
+}
+
+.winningRow .tile:nth-child(5) .statusBell {
+  animation-delay: 320ms;
+}
+
+.guessFeedback {
+  color: #fff1bd;
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+  text-align: center;
+}
+
+.gameOver {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #fff1bd;
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+}
+
+.gameOver button {
+  min-width: 88px;
+  min-height: 38px;
+  border: 1px solid #739a78;
+  border-radius: 4px;
+  padding: 6px 12px;
+  background: #18251b;
+  color: #f5f2e8;
+  cursor: pointer;
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+}
+
+.gameOver button:focus-visible {
+  outline: 2px solid #fff1bd;
+  outline-offset: 3px;
+}
+
+@keyframes wordleCursorBlink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes bellRing {
+  from {
+    transform: rotate(-14deg);
+  }
+
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tileActive::after {
+    animation: none;
+  }
+
+  .winningRow .statusBell {
+    animation: none;
+  }
+}

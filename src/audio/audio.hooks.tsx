@@ -15,6 +15,7 @@ const getAudioSingleton = (src: string) => {
 export const useAudio = (audioSources: Record<keyof AudioProps, string>) => {
   const audioRefs = {
     krampus: useRef(getAudioSingleton(audioSources.krampus)),
+    "8bitKrampus": useRef(getAudioSingleton(audioSources["8bitKrampus"])),
     angels: useRef(getAudioSingleton(audioSources.angels)),
     finale: useRef(getAudioSingleton(audioSources.finale)),
     silentNight: useRef(getAudioSingleton(audioSources.silentNight)),
@@ -24,6 +25,9 @@ export const useAudio = (audioSources: Record<keyof AudioProps, string>) => {
     circus: useRef(getAudioSingleton(audioSources.circus)),
     chipmunk: useRef(getAudioSingleton(audioSources.chipmunk)),
     jazz: useRef(getAudioSingleton(audioSources.jazz)),
+    "8bitChristmasEveSarajevo": useRef(
+      getAudioSingleton(audioSources["8bitChristmasEveSarajevo"])
+    ),
     rockin: useRef(getAudioSingleton(audioSources.rockin)),
     santaBaby: useRef(getAudioSingleton(audioSources.santaBaby)),
     whiteChristmas: useRef(getAudioSingleton(audioSources.whiteChristmas)),
@@ -36,12 +40,17 @@ export const useAudio = (audioSources: Record<keyof AudioProps, string>) => {
   const { playingSongs, setPlayingSongs } = useAudioContext();
 
   const playSong = useCallback(
-    async (song: HTMLAudioElement, previousSong?: HTMLAudioElement) => {
+    async (
+      song: HTMLAudioElement,
+      previousSong?: HTMLAudioElement,
+      loop = true
+    ) => {
       if (previousSong) {
         previousSong.pause();
         previousSong.currentTime = 0;
         setPlayingSongs((current) => current.filter((s) => s !== previousSong));
       }
+      song.loop = loop;
       // call play() but attach a catch to avoid uncaught promise rejections
       const playResult = song.play();
       if (
@@ -54,7 +63,6 @@ export const useAudio = (audioSources: Record<keyof AudioProps, string>) => {
           console.debug("play() promise rejected (suppressed):", err);
         });
       }
-      song.loop = true;
       setPlayingSongs((current) =>
         current.includes(song) ? current : [...current, song]
       );

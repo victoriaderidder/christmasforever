@@ -1,5 +1,6 @@
 export interface AudioProps {
   krampus: HTMLAudioElement;
+  "8bitKrampus": HTMLAudioElement;
   angels: HTMLAudioElement;
   finale: HTMLAudioElement;
   silentNight: HTMLAudioElement;
@@ -8,6 +9,7 @@ export interface AudioProps {
   circus: HTMLAudioElement;
   chipmunk: HTMLAudioElement;
   jazz: HTMLAudioElement;
+  "8bitChristmasEveSarajevo": HTMLAudioElement;
   rockin: HTMLAudioElement;
   santaBaby: HTMLAudioElement;
   whiteChristmas: HTMLAudioElement;

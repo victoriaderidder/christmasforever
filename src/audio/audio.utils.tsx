@@ -1,5 +1,6 @@
 export const AUDIO_PATHS = {
   krampus: require("../assets/music/krampus.mp3"),
+  "8bitKrampus": require("../assets/music/8bitkrampus.mp3"),
   angels: require("../assets/music/angelswehaveheardonhigh.mp3"),
   finale: require("../assets/music/deckthehalls.mp3"),
   deckTheHalls: require("../assets/music/deckthehalls.mp3"),
@@ -9,6 +10,7 @@ export const AUDIO_PATHS = {
   circus: require("../assets/music/circus.mp3"),
   chipmunk: require("../assets/music/chipmunksong.mp3"),
   jazz: require("../assets/music/jazz.mp3"),
+  "8bitChristmasEveSarajevo": require("../assets/music/8bitchristmasevesarajevo.mp3"),
   rockin: require("../assets/music/rockinaroundthechristmastree.mp3"),
   santaBaby: require("../assets/music/santababy.mp3"),
   whiteChristmas: require("../assets/music/whitechristmas.mp3"),

@@ -13,6 +13,8 @@ import App2023 from "2023/App2023";
 import App2024 from "2024/App2024";
 import LandingPage2024 from "2024/LandingPage2024";
 import App2025 from "2025/App2025";
+import App2026 from "2026/App2026";
+import { Journey2026 } from "2026/journey/journey-2026.component";
 import { Journey2025 } from "2025/journey/journey-2025.component";
 import HotChocolateRiddle from "2025/components/hot-chocolate-riddle";
 import MovingCookieRiddle from "2025/components/moving-cookie-riddle/moving-cookie-riddle";
@@ -109,7 +111,7 @@ function App() {
             element={
               <>
                 <Snowfall snowflakeCount={125} />
-                <Link to="/2025" className="year-box" id="this-year">
+                <Link to="/2026" className="year-box" id="this-year">
                   <div className="star-glow">
                     <div className="star-glow__backdrop" aria-hidden />
                     <div className="star-glow__star">
@@ -118,7 +120,7 @@ function App() {
                         height={250}
                         backgroundColor={"#D4AF37"}
                         borderColor={"#DAA520"}
-                        text={"2025"}
+                        text={"2026"}
                         textColor={"white"}
                         fontSize={50}
                       />
@@ -129,6 +131,18 @@ function App() {
                 <TreeVisual />
 
                 <div className="bottom-row" aria-hidden={false}>
+                  <Link to="/2025" className="year-box">
+                    <Box
+                      width={125}
+                      height={125}
+                      backgroundColor={"#D4AF37"}
+                      borderColor={"#DAA520"}
+                      text={"2025"}
+                      textColor={"white"}
+                      isPresent={true}
+                      realistic={true}
+                    />
+                  </Link>
                   <Link to="/2024" className="year-box">
                     <Box
                       width={125}
@@ -209,6 +223,8 @@ function App() {
           <Route path="/2024/landing" element={<LandingPage2024 />} />
           <Route path="/2024" element={<App2024 />} />
           <Route path="/2025" element={<App2025 />} />
+          <Route path="/2026" element={<App2026 />} />
+          <Route path="/2026/:step" element={<Journey2026 />} />
           <Route path="/2025/:step" element={<Journey2025 />} />
           {riddleRoutes2025.map(({ path, redBackground, render }) => (
             <Route

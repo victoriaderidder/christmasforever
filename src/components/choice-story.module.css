@@ -1,0 +1,49 @@
+.choiceStory {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+  min-height: 100vh;
+  padding: 24px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.prompt {
+  font-size: 1.4em;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.option {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  text-decoration: underline;
+  cursor: pointer;
+  user-select: none;
+}
+
+.option:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+.branchStep {
+  cursor: pointer;
+}

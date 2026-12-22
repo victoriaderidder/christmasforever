@@ -1,0 +1,243 @@
+.puzzle {
+  --holiday-green: #51e18b;
+  --holiday-red: #e84b55;
+  --holiday-gold: #ffd166;
+  --holiday-cream: #fff3d4;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--holiday-cream);
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.heading h2 {
+  margin: 0 0 6px;
+  color: var(--holiday-gold);
+  font-size: 1em;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 10px rgb(255 209 102 / 35%);
+}
+
+.heading h2::before {
+  content: "✦ ";
+  color: var(--holiday-red);
+}
+
+.meters {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--holiday-green);
+  font-weight: 700;
+}
+
+.board {
+  display: grid;
+  width: min(100%, 640px);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 3px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 6px;
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background:
+    linear-gradient(#07140d, #07140d) padding-box,
+    repeating-linear-gradient(
+        135deg,
+        var(--holiday-red) 0 8px,
+        var(--holiday-cream) 8px 16px
+      )
+      border-box;
+  box-shadow: 0 0 18px rgb(81 225 139 / 15%), inset 0 0 22px #000;
+}
+
+.tile,
+.emptyCell,
+.blockedCell {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  aspect-ratio: 1;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid #42694d;
+  border-radius: 3px;
+  padding: 1px;
+  background: linear-gradient(145deg, #123522, #091a11);
+}
+
+.blockedCell {
+  overflow: hidden;
+  border-color: #a6c9d0;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgb(255 255 255 / 70%) 0 3%, transparent 35%),
+    linear-gradient(145deg, #8cb8c0, #426b78 60%, #294b5a);
+  box-shadow: inset 0 0 8px rgb(0 0 0 / 35%), 0 0 4px rgb(175 224 238 / 30%);
+}
+
+.blockedCell::after {
+  content: "❄";
+  color: rgb(255 255 255 / 65%);
+  font-size: clamp(8px, 1.5vw, 18px);
+  text-shadow: 0 0 5px #fff;
+  pointer-events: none;
+}
+
+.tile {
+  color: #b7a56f;
+  cursor: pointer;
+}
+
+.requiredTile {
+  border: 2px solid var(--holiday-gold);
+  background: linear-gradient(145deg, #1d5937, #10301e);
+  color: var(--holiday-cream);
+  box-shadow:
+    0 0 7px rgb(255 209 102 / 35%),
+    inset 0 0 8px rgb(81 225 139 / 20%);
+}
+
+.requiredTile::after {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  color: var(--holiday-gold);
+  content: "✦";
+  font-size: 7px;
+  line-height: 1;
+  text-shadow: 0 0 4px rgb(255 209 102 / 60%);
+  pointer-events: none;
+}
+
+.tile svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tile line {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 6px;
+  filter: drop-shadow(0 0 2px rgb(255 209 102 / 45%));
+}
+
+.tile circle {
+  fill: currentColor;
+}
+
+.tile:disabled {
+  cursor: default;
+}
+
+.tile:not(:disabled):hover {
+  border-color: var(--holiday-cream);
+  background: linear-gradient(145deg, #1d5937, #10301e);
+  box-shadow: 0 0 8px rgb(255 209 102 / 40%);
+}
+
+.tile:focus-visible,
+.controls button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.shortCircuitTile {
+  border-color: #ffabb0;
+  background: linear-gradient(145deg, #641e29, #2b1018);
+  color: #ff737d;
+  box-shadow: inset 0 0 8px rgb(232 75 85 / 25%);
+}
+
+.tileLabel {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  max-width: calc(100% - 4px);
+  overflow: hidden;
+  color: var(--holiday-cream);
+  font-size: 6px;
+  font-weight: 700;
+  line-height: 1;
+  text-overflow: clip;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+
+.gateArrow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  border: 1px solid var(--holiday-cream);
+  border-radius: 2px;
+  padding: 0 2px;
+  background: #8d2933;
+  color: var(--holiday-cream);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  box-shadow: 0 0 5px rgb(232 75 85 / 40%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.controls button {
+  border: 1px solid var(--holiday-green);
+  border-radius: 4px;
+  padding: 5px 8px;
+  background: linear-gradient(145deg, #17492e, #0b2417);
+  color: var(--holiday-cream);
+  font: inherit;
+  font-size: 0.9em;
+  cursor: pointer;
+}
+
+.controls button:hover:not(:disabled) {
+  border-color: var(--holiday-gold);
+  background: linear-gradient(145deg, #8d2933, #561a25);
+}
+
+.controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.feedback,
+.success {
+  margin: 0;
+  color: #ff9a9f;
+  font-weight: 700;
+}
+
+.success {
+  color: var(--holiday-green);
+  text-shadow: 0 0 8px rgb(81 225 139 / 30%);
+}
+
+@media (max-width: 420px) {
+  .puzzle {
+    gap: 9px;
+    font-size: 11px;
+  }
+
+  .board {
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .controls {
+    flex-wrap: wrap;
+  }
+}

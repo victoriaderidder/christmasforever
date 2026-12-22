@@ -88,7 +88,8 @@ export const buildJourney2025Steps = ({
     <KrampusEyesRiddle onComplete={goNext} />,
     <>
       <div
-        onClick={() => {
+        onClick={(e) => {
+          e.stopPropagation();
           playSong(audio.krampus, audio.fire);
           goNext();
         }}
@@ -115,7 +116,8 @@ export const buildJourney2025Steps = ({
     <Story story={`You know what always numbs your feelings?`} />,
     <>
       <div
-        onClick={() => {
+        onClick={(e) => {
+          e.stopPropagation();
           playSong(audio.hotChocolate, audio.krampus);
         }}
       >
@@ -135,7 +137,8 @@ export const buildJourney2025Steps = ({
 
     <>
       <div
-        onClick={() => {
+        onClick={(e) => {
+          e.stopPropagation();
           playSong(audio.alarm, audio.krampus);
         }}
       >
@@ -256,7 +259,8 @@ export const buildJourney2025Steps = ({
     <Story story={`You seek...`} />,
     <>
       <div
-        onClick={() => {
+        onClick={(e) => {
+          e.stopPropagation();
           playSong(audio.circus, audio.krampus);
         }}
       >
@@ -381,7 +385,8 @@ export const buildJourney2025Steps = ({
     <Story story={`Krampus smiles, or at least you think he does.`} />,
     <>
       <div
-        onClick={() => {
+        onClick={(e) => {
+          e.stopPropagation();
           playSong(audio.krampus, audio.wizardsInWinter);
           goNext();
         }}
@@ -486,7 +491,8 @@ export const buildJourney2025Steps = ({
     <Story story={`You have all united so beautifully.`} />,
     <Story story={`The cookie glows, hums, and explodes!`} />,
     <div
-      onClick={() => {
+      onClick={(e) => {
+        e.stopPropagation();
         playSong(audio.deckTheHalls, audio.krampus);
         goNext();
       }}
