@@ -10,6 +10,7 @@ import SantaLizzyCookieClicker from "./santa-lizzy-cookie-clicker.component";
 import OperationClauseAudit from "./operation-clause-audit.component";
 
 interface AdminTerminalProps {
+  isOpen: boolean;
   onMinimize?: () => void;
   naughtyAccountNames: string[];
   niceAccountNames: string[];
@@ -18,6 +19,8 @@ interface AdminTerminalProps {
   onNaughtyRedemptionComplete: (accountName: string) => void;
   onNaughtyNameSave: (accountName: string) => void;
   onDevNaughty: (accountName: string) => void;
+  remainingUnplayedAccounts?: string[];
+  autoLaunchAccount?: string;
 }
 
 type Account =
@@ -122,6 +125,7 @@ const getCommandOutput = (command: string, accountName: string): string[] => {
 };
 
 const AdminTerminal = ({
+  isOpen,
   onMinimize,
   naughtyAccountNames,
   niceAccountNames,
@@ -130,6 +134,8 @@ const AdminTerminal = ({
   onNaughtyRedemptionComplete,
   onNaughtyNameSave,
   onDevNaughty,
+  remainingUnplayedAccounts = [],
+  autoLaunchAccount,
 }: AdminTerminalProps) => {
   const [screen, setScreen] = useState<
     | "accounts"
@@ -151,6 +157,7 @@ const AdminTerminal = ({
   const [lines, setLines] = useState<string[]>([]);
   const [redemptionExitRequired, setRedemptionExitRequired] = useState(false);
   const [solvingRiddle, setSolvingRiddle] = useState(false);
+  const [isFinalUnplayedAccountGame, setIsFinalUnplayedAccountGame] = useState(false);
   const [fileContents, setFileContents] = useState(createDefaultFileContents);
   const [fileDraft, setFileDraft] = useState("");
   const [fileSaveStatus, setFileSaveStatus] = useState("");
@@ -158,6 +165,7 @@ const AdminTerminal = ({
   const [openedFile, setOpenedFile] = useState<DesktopFile | null>(null);
   const accessCodeInputRef = useRef<HTMLInputElement>(null);
   const terminalScreenRef = useRef<HTMLDivElement>(null);
+  const prevIsOpenRef = useRef<boolean>(false);
   const selectedLoginState =
     selectedAccount?.access === "nice"
       ? accountLoginStates[selectedAccount.name]
@@ -176,6 +184,25 @@ const AdminTerminal = ({
   }, [screen, lines, openedFile]);
 
   useEffect(() => {
+    if (isOpen && !prevIsOpenRef.current) {
+      setSelectedAccount(null);
+      setScreen("accounts");
+      setIsFinalUnplayedAccountGame(false);
+      
+      // Auto-select the only remaining unplayed account if at final redemption step
+      if (remainingUnplayedAccounts.length === 1) {
+        const finalAccountName = remainingUnplayedAccounts[0];
+        const finalAccount = accounts.find((acc) => acc.name === finalAccountName);
+        if (finalAccount) {
+          setSelectedAccount(finalAccount);
+          setScreen("terminal");
+        }
+      }
+    }
+    prevIsOpenRef.current = isOpen;
+  }, [isOpen, remainingUnplayedAccounts]);
+
+  useEffect(() => {
     if (!accessCodeFeedback) {
       return;
     }
@@ -187,6 +214,28 @@ const AdminTerminal = ({
 
     return () => window.clearTimeout(feedbackTimeout);
   }, [accessCodeFeedback]);
+
+  useEffect(() => {
+    if (!autoLaunchAccount) {
+      return;
+    }
+
+    const accountToLaunch = accounts.find(
+      (acc) => acc.name === autoLaunchAccount,
+    );
+    if (accountToLaunch && accountToLaunch.access === "naughty") {
+      setSelectedAccount(accountToLaunch);
+      setScreen("terminal");
+    }
+  }, [autoLaunchAccount]);
+
+  useEffect(() => {
+    if (!selectedAccount || selectedAccount.access !== "naughty" || !autoLaunchAccount) {
+      return;
+    }
+
+    launchGameForAccount(selectedAccount);
+  }, [selectedAccount, autoLaunchAccount]);
 
   const updateAccountLoginState = (
     accountName: string,
@@ -215,6 +264,28 @@ const AdminTerminal = ({
     setFileSaveStatus("");
   };
 
+  const launchGameForAccount = (account: Account) => {
+    if (account.name === "Mysterious Teddy Bear") {
+      setScreen("operation-clause-audit");
+    } else if (account.name === "Santa Lizzy") {
+      setScreen("cookie-grid");
+    } else if (account.name === "La Befellena") {
+      setSolvingRiddle(true);
+      setLines((prev) => [
+        ...prev,
+        "",
+        "RIDDLE:",
+        "D, D, P, V, C, C, D, ?, R",
+        "",
+        "What is the missing letter?",
+      ]);
+    } else if (account.name === "Elfward") {
+      setScreen("sleigh-repair");
+    } else if (account.name === "GoodWill Toward Men") {
+      setScreen("wordle");
+    }
+  };
+
   const completeRedemption = () => {
     if (!selectedAccount) {
       throw new Error("Cannot complete redemption without a selected account.");
@@ -222,6 +293,12 @@ const AdminTerminal = ({
 
     const accountName = selectedAccount.name;
     setCommand("");
+    
+    if (isFinalUnplayedAccountGame) {
+      onNaughtyRedemptionComplete(accountName);
+      return;
+    }
+    
     setLines((currentLines) => [
       ...currentLines,
       "You are now on the NICE LIST! Congratulations!",
@@ -264,6 +341,20 @@ const AdminTerminal = ({
     }
 
     if (account.access === "nice") {
+      const isFinalUnplayedAccount =
+        remainingUnplayedAccounts.length === 1 &&
+        remainingUnplayedAccounts.includes(account.name);
+
+      if (isFinalUnplayedAccount) {
+        setLines([
+          "You are the purest soul at the North Pole.",
+          "Only you can help me save Christmas!",
+        ]);
+        setCommand("continue");
+        setScreen("terminal");
+        return;
+      }
+
       setScreen("access-code");
       return;
     }
@@ -381,6 +472,25 @@ const AdminTerminal = ({
       return;
     }
 
+    if (
+      process.env.NODE_ENV === "development" &&
+      showGoodwillNaughtyListDevOption &&
+      submittedCommand.toLowerCase() === "dev save goodwill"
+    ) {
+      setLines((currentLines) => [...currentLines, `$ ${submittedCommand}`]);
+      handleListSaveAttempt("GoodWill Toward Men");
+      return;
+    }
+
+    if (
+      process.env.NODE_ENV === "development" &&
+      submittedCommand.toLowerCase() === "dev save teddy"
+    ) {
+      setLines((currentLines) => [...currentLines, `$ ${submittedCommand}`]);
+      handleListSaveAttempt("Mysterious Teddy Bear");
+      return;
+    }
+
     if (selectedAccountIsNaughty) {
       const naughtyCommand = submittedCommand.toLowerCase();
       if (naughtyCommand === "help") {
@@ -443,16 +553,49 @@ const AdminTerminal = ({
 
     if (selectedAccount && selectedAccount.access === "nice") {
       const niceCommand = submittedCommand.toLowerCase();
+
+      if (niceCommand === "continue") {
+        const isFinalUnplayedAccount =
+          remainingUnplayedAccounts.length === 1 &&
+          remainingUnplayedAccounts.includes(selectedAccount.name);
+
+        if (isFinalUnplayedAccount) {
+          setCommand("");
+          setLines((currentLines) => [...currentLines, `$ ${submittedCommand}`]);
+          setIsFinalUnplayedAccountGame(true);
+          
+          if (selectedAccount.name === "Mysterious Teddy Bear") {
+            setScreen("operation-clause-audit");
+          } else if (selectedAccount.name === "GoodWill Toward Men") {
+            setScreen("wordle");
+          }
+          return;
+        }
+      }
+
       if (niceCommand === "help") {
+        const helpLines = naughtyAccessUnlocked
+          ? ["redemption: Complete a challenge."]
+          : ["ls: List files.", "open <filename>: Open a file.", "clear: Clear the screen.", "exit: Exit."];
         setLines((currentLines) => [
           ...currentLines,
           `$ ${submittedCommand}`,
-          "redemption: Complete a challenge.",
+          ...helpLines,
         ]);
         return;
       }
 
       if (niceCommand === "redemption") {
+        if (!naughtyAccessUnlocked) {
+          setLines((currentLines) => [
+            ...currentLines,
+            `$ ${submittedCommand}`,
+            `Command not found: ${submittedCommand}`,
+            'Type "help" for available commands.',
+          ]);
+          return;
+        }
+
         const isGoodwill = selectedAccount.name === "GoodWill Toward Men";
         const redemptionGame = isGoodwill ? "wordle" : "terminal";
         setLines((currentLines) => [
@@ -612,15 +755,6 @@ const AdminTerminal = ({
               Back
             </button>
           )}
-          {onMinimize && !redemptionExitRequired && (
-            <button
-              className={styles.minimizeButton}
-              type="button"
-              onClick={onMinimize}
-            >
-              Minimize
-            </button>
-          )}
         </header>
         {screen === "sleigh-repair" && selectedAccount ? (
           <div className={styles.screen}>
@@ -638,10 +772,12 @@ const AdminTerminal = ({
             <SantaLizzyCookieClicker onComplete={completeRedemption} />
           </div>
         ) : screen === "operation-clause-audit" && selectedAccount ? (
-          <OperationClauseAudit
-            accountName={selectedAccount.name}
-            onComplete={completeRedemption}
-          />
+          <div className={styles.screen}>
+            <OperationClauseAudit
+              accountName={selectedAccount.name}
+              onComplete={completeRedemption}
+            />
+          </div>
         ) : screen === "terminal" && selectedAccount ? (
           <div className={styles.screen} ref={terminalScreenRef}>
             <div className={styles.output} role="log" aria-live="polite">
@@ -689,7 +825,14 @@ const AdminTerminal = ({
               role="group"
               aria-label="Characters"
             >
-              {accounts.map((account) => (
+              {accounts
+                .filter((account) => {
+                  if (remainingUnplayedAccounts.length > 0) {
+                    return remainingUnplayedAccounts.includes(account.name);
+                  }
+                  return true;
+                })
+                .map((account) => (
                 <button
                   key={account.name}
                   className={styles.accountButton}
@@ -781,15 +924,6 @@ const AdminTerminal = ({
               <p className={styles.message} role="alert">
                 {message}
               </p>
-            )}
-            {showGoodwillNaughtyListDevOption && (
-              <button
-                className={styles.devActionButton}
-                type="button"
-                onClick={() => handleListSaveAttempt("GoodWill Toward Men")}
-              >
-                DEV ONLY: Simulate GoodWill Toward Men saving naughty-list.db
-              </button>
             )}
           </div>
         )}

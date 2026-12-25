@@ -279,21 +279,29 @@ NOTE: "2 days left" references December 25th (Christmas Eve to Christmas Day cou
 
     addLine(`$ ${trimmed}`, "input");
 
-    const [commandName, ...args] = trimmed.split(/\s+/);
-    const lowerCommand = commandName.toLowerCase();
+    const lowerCommand = trimmed.toLowerCase();
 
-    if (lowerCommand === "clear") {
+    if (process.env.NODE_ENV === "development" && lowerCommand === "dev complete") {
+      addLine("You win!", "success");
+      onComplete();
+      return;
+    }
+
+    const [commandName, ...args] = trimmed.split(/\s+/);
+    const lowerCommandName = commandName.toLowerCase();
+
+    if (lowerCommandName === "clear") {
       setLines([]);
       return;
     }
 
-    if (lowerCommand === "exit") {
+    if (lowerCommandName === "exit") {
       addLine("Session terminated.", "output");
       setOpenedFiles({});
       return;
     }
 
-    if (lowerCommand === "help") {
+    if (lowerCommandName === "help") {
       const helpOutput = Array.from(discoveredCommands)
         .sort()
         .map((cmd) => `  ${cmd}`);

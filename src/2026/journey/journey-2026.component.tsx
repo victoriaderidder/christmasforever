@@ -8,6 +8,8 @@ import {
   buildJourney2026Steps,
   NAUGHTY_LIST_ENTRIES,
   NICE_LIST_ENTRIES,
+  ALL_ACCOUNT_NAMES,
+  getFinalRedemptionStepIndex,
 } from "./utils/2026-riddle-utils";
 
 const ADMIN_TERMINAL_STEP_INDEX = 6;
@@ -50,9 +52,14 @@ export const Journey2026 = ({
   const isInitialAdminStep = index === ADMIN_TERMINAL_STEP_INDEX;
   const shouldShowAdminTerminal = isInitialAdminStep || hasMountedAdminTerminal;
   const isAdminTerminalVisible = isInitialAdminStep || adminTerminalOpen;
-  const terminalInvitationStepIndex = storyArray.length - 2;
+  const terminalInvitationStepIndex = storyArray.length - 5;
   const isTerminalInvitationStep = index === terminalInvitationStepIndex;
+  const finalRedemptionStepIndex = getFinalRedemptionStepIndex(storyArray.length);
+  const isFinalRedemptionStep = index === finalRedemptionStepIndex;
   const naughtyAccessUnlocked = index >= terminalInvitationStepIndex;
+  const accountsThatHaventPlayed = ALL_ACCOUNT_NAMES.filter(
+    (account) => !redeemedAccounts.includes(account),
+  );
 
   useEffect(() => {
     if (!theListOpen) {
@@ -126,18 +133,75 @@ export const Journey2026 = ({
     }
   };
 
+  const handleInitialAdminComplete = (accountName: string) => {
+    setRedeemedAccounts((prev) => [...prev, accountName]);
+    
+    setAccountLists((currentLists) => {
+      const source = "naughty";
+      const destination = "nice";
+      const targetEntries = currentLists[destination];
+      const updatedNice =
+        targetEntries.indexOf(accountName) >= 0
+          ? targetEntries
+          : targetEntries.concat(accountName);
+      const updatedNaughty = currentLists[source].filter(
+        (entry) => entry !== accountName,
+      );
+      
+      return { nice: updatedNice, naughty: updatedNaughty };
+    });
+
+    setHasMountedAdminTerminal(false);
+    setAdminTerminalOpen(false);
+    navigate(`/2026/${index + 1}`);
+  };
+
   const handleNaughtyRedemptionComplete = (accountName: string) => {
-    const updatedRedeemed = [...redeemedAccounts, accountName];
-    setRedeemedAccounts(updatedRedeemed);
-    moveAccountToList(accountName, "nice");
+    setRedeemedAccounts((prev) => [...prev, accountName]);
     
-    const allNaughtyRedeemed = updatedRedeemed.length === NAUGHTY_LIST_ENTRIES.length;
+    setAccountLists((currentLists) => {
+      const source = "naughty";
+      const destination = "nice";
+      const targetEntries = currentLists[destination];
+      const updatedNice =
+        targetEntries.indexOf(accountName) >= 0
+          ? targetEntries
+          : targetEntries.concat(accountName);
+      const updatedNaughty = currentLists[source].filter(
+        (entry) => entry !== accountName,
+      );
+      
+      // Check if all 5 accounts are now on the nice list
+      if (updatedNice.length === ALL_ACCOUNT_NAMES.length) {
+        setAdminTerminalOpen(false);
+        navigate(`/2026/${index + 1}`);
+      }
+
+      return { nice: updatedNice, naughty: updatedNaughty };
+    });
+  };
+
+  const handleFinalAccountRedemptionComplete = (accountName: string) => {
+    setRedeemedAccounts((prev) => [...prev, accountName]);
     
-    if (allNaughtyRedeemed) {
-      setHasMountedAdminTerminal(true);
-      setAdminTerminalOpen(false);
-      navigate(`/2026/${index + 1}`);
-    }
+    setAccountLists((currentLists) => {
+      const source = "naughty";
+      const destination = "nice";
+      const targetEntries = currentLists[destination];
+      const updatedNice =
+        targetEntries.indexOf(accountName) >= 0
+          ? targetEntries
+          : targetEntries.concat(accountName);
+      const updatedNaughty = currentLists[source].filter(
+        (entry) => entry !== accountName,
+      );
+      
+      return { nice: updatedNice, naughty: updatedNaughty };
+    });
+
+    setHasMountedAdminTerminal(true);
+    setAdminTerminalOpen(false);
+    navigate(`/2026/${index + 1}`);
   };
 
   const increment = () => {
@@ -164,6 +228,17 @@ export const Journey2026 = ({
       return;
     }
 
+    if (isFinalRedemptionStep && accountsThatHaventPlayed.length > 0) {
+      setHasMountedAdminTerminal(true);
+      setAdminTerminalOpen(true);
+      return;
+    }
+
+    // After terminal invitation, don't allow advancing stories until all NAUGHTY accounts are redeemed
+    if (index > terminalInvitationStepIndex && accountLists.naughty.length > 0) {
+      return;
+    }
+
     increment();
   };
 
@@ -181,6 +256,7 @@ export const Journey2026 = ({
           onClick={(event) => event.stopPropagation()}
         >
           <AdminTerminal
+            isOpen={isAdminTerminalVisible}
             onMinimize={
               isInitialAdminStep || isTerminalInvitationStep
                 ? undefined
@@ -192,11 +268,22 @@ export const Journey2026 = ({
             showGoodwillNaughtyListDevOption={
               isInitialAdminStep && process.env.NODE_ENV === "development"
             }
-            onNaughtyRedemptionComplete={handleNaughtyRedemptionComplete}
-            onNaughtyNameSave={handleNaughtyNameSave}
-            onDevNaughty={(accountName) =>
-              moveAccountToList(accountName, "naughty")
+            onNaughtyRedemptionComplete={
+              isInitialAdminStep
+                ? handleInitialAdminComplete
+                : isFinalRedemptionStep
+                  ? handleFinalAccountRedemptionComplete
+                  : handleNaughtyRedemptionComplete
             }
+            onNaughtyNameSave={handleNaughtyNameSave}
+            onDevNaughty={(accountName) => {
+              moveAccountToList(accountName, "naughty");
+              setRedeemedAccounts((prev) =>
+                prev.includes(accountName) ? prev : [...prev, accountName],
+              );
+            }}
+            remainingUnplayedAccounts={isFinalRedemptionStep ? accountsThatHaventPlayed : undefined}
+            autoLaunchAccount={undefined}
           />
         </div>
       )}

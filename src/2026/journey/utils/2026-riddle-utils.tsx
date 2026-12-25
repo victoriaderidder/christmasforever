@@ -8,6 +8,16 @@ export const NICE_LIST_ENTRIES = [
   "GoodWill Toward Men",
   "Mysterious Teddy Bear",
 ];
+export const ALL_ACCOUNT_NAMES = [
+  ...NAUGHTY_LIST_ENTRIES,
+  ...NICE_LIST_ENTRIES,
+];
+
+export const getFinalRedemptionStepIndex = (
+  storyArrayLength: number,
+): number => {
+  return storyArrayLength - 2;
+};
 
 export const buildJourney2026Steps = ({
   onChoiceComplete,
@@ -190,5 +200,8 @@ export const buildJourney2026Steps = ({
   <Story story="The Naughty List is really filling up lately." />,
   <Story story="I'm considering offering opportunities to become NICE." />,
   <Story story="Interested parties should open the terminal at their earliest convenience." />,
-  <Story story="Hi everyone" />,
+  <Story story="It looks like everyone at the North Pole is now NICE..." />,
+  <Story story="This is great news!" />,
+  <Story story="There's just one more thing I need..." />,
+  <Story story="I see..." />,
 ];

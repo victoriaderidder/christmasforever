@@ -29,18 +29,37 @@ const App2026: FC = () => {
   useEffect(() => {
     const christmasEveAudio = audioRefs["8bitChristmasEveSarajevo"].current;
     const krampus8BitAudio = audioRefs["8bitKrampus"].current;
+    krampus8BitAudio.loop = true;
+    
     const playKrampus8Bit = () => {
       void playSong(krampus8BitAudio, christmasEveAudio);
     };
 
     christmasEveAudio.addEventListener("ended", playKrampus8Bit);
+    
+    // Also try to play krampus when christmas eve finishes (backup in case event doesn't fire)
+    let checkAudioPlayback: number | undefined;
+    const startAudioCheck = () => {
+      checkAudioPlayback = window.setInterval(() => {
+        if (christmasEveAudio.currentTime > 0 && christmasEveAudio.ended) {
+          playKrampus8Bit();
+          if (checkAudioPlayback !== undefined) {
+            clearInterval(checkAudioPlayback);
+          }
+        }
+      }, 100);
+    };
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setIntroPhase("story");
       setInteractionLocked(false);
       void playSong(christmasEveAudio, audioRefs.krampus.current, false);
+      startAudioCheck();
       return () => {
         christmasEveAudio.removeEventListener("ended", playKrampus8Bit);
+        if (checkAudioPlayback !== undefined) {
+          clearInterval(checkAudioPlayback);
+        }
       };
     }
 
@@ -159,6 +178,7 @@ const App2026: FC = () => {
 
     const soundtrackTimer = window.setTimeout(() => {
       void playSong(christmasEveAudio, audioRefs.krampus.current, false);
+      startAudioCheck();
     }, 2750);
 
     return () => {
@@ -167,6 +187,9 @@ const App2026: FC = () => {
       window.clearTimeout(soundtrackTimer);
       if (soundStopTimer !== undefined) {
         window.clearTimeout(soundStopTimer);
+      }
+      if (checkAudioPlayback !== undefined) {
+        clearInterval(checkAudioPlayback);
       }
       christmasEveAudio.removeEventListener("ended", playKrampus8Bit);
       stopIntroAudio();
