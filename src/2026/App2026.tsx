@@ -222,7 +222,7 @@ const App2026: FC = () => {
                 introPhase === "story" ? styles.revealed : ""
               }`}
             >
-              <Journey2026 />
+              <Journey2026 audioRefs={audioRefs} playSong={playSong} />
             </div>
             <div
               className={`${styles.staticScreen} ${

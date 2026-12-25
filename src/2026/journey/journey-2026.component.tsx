@@ -9,20 +9,28 @@ import {
   NAUGHTY_LIST_ENTRIES,
   NICE_LIST_ENTRIES,
   ALL_ACCOUNT_NAMES,
-  getFinalRedemptionStepIndex,
+  ADMIN_TERMINAL_STEP_INDEX,
+  NAUGHTY_NAME_STORY_INDEX,
+  TERMINAL_INVITATION_STEP_INDEX,
+  FINAL_REDEMPTION_STEP_INDEX,
+  FINAL_STORY_INDEX,
 } from "./utils/2026-riddle-utils";
-
-const ADMIN_TERMINAL_STEP_INDEX = 6;
-const NAUGHTY_NAME_STORY_INDEX = 7;
 
 export interface Journey2026Props {
   handleEnd?: () => void;
   step?: string;
+  audioRefs?: Record<string, React.RefObject<HTMLAudioElement>>;
+  playSong?: (
+    song: HTMLAudioElement,
+    previousSong?: HTMLAudioElement,
+  ) => Promise<void>;
 }
 
 export const Journey2026 = ({
   handleEnd,
   step: propStep,
+  audioRefs,
+  playSong,
 }: Journey2026Props) => {
   const { step: routeStep } = useParams<{ step: string }>();
   const navigate = useNavigate();
@@ -52,11 +60,9 @@ export const Journey2026 = ({
   const isInitialAdminStep = index === ADMIN_TERMINAL_STEP_INDEX;
   const shouldShowAdminTerminal = isInitialAdminStep || hasMountedAdminTerminal;
   const isAdminTerminalVisible = isInitialAdminStep || adminTerminalOpen;
-  const terminalInvitationStepIndex = storyArray.length - 5;
-  const isTerminalInvitationStep = index === terminalInvitationStepIndex;
-  const finalRedemptionStepIndex = getFinalRedemptionStepIndex(storyArray.length);
-  const isFinalRedemptionStep = index === finalRedemptionStepIndex;
-  const naughtyAccessUnlocked = index >= terminalInvitationStepIndex;
+  const isTerminalInvitationStep = index === TERMINAL_INVITATION_STEP_INDEX;
+  const isFinalRedemptionStep = index === FINAL_REDEMPTION_STEP_INDEX;
+  const naughtyAccessUnlocked = index >= TERMINAL_INVITATION_STEP_INDEX;
   const accountsThatHaventPlayed = ALL_ACCOUNT_NAMES.filter(
     (account) => !redeemedAccounts.includes(account),
   );
@@ -135,7 +141,7 @@ export const Journey2026 = ({
 
   const handleInitialAdminComplete = (accountName: string) => {
     setRedeemedAccounts((prev) => [...prev, accountName]);
-    
+
     setAccountLists((currentLists) => {
       const source = "naughty";
       const destination = "nice";
@@ -147,7 +153,7 @@ export const Journey2026 = ({
       const updatedNaughty = currentLists[source].filter(
         (entry) => entry !== accountName,
       );
-      
+
       return { nice: updatedNice, naughty: updatedNaughty };
     });
 
@@ -158,7 +164,7 @@ export const Journey2026 = ({
 
   const handleNaughtyRedemptionComplete = (accountName: string) => {
     setRedeemedAccounts((prev) => [...prev, accountName]);
-    
+
     setAccountLists((currentLists) => {
       const source = "naughty";
       const destination = "nice";
@@ -170,7 +176,7 @@ export const Journey2026 = ({
       const updatedNaughty = currentLists[source].filter(
         (entry) => entry !== accountName,
       );
-      
+
       // Check if all 5 accounts are now on the nice list
       if (updatedNice.length === ALL_ACCOUNT_NAMES.length) {
         setAdminTerminalOpen(false);
@@ -183,7 +189,7 @@ export const Journey2026 = ({
 
   const handleFinalAccountRedemptionComplete = (accountName: string) => {
     setRedeemedAccounts((prev) => [...prev, accountName]);
-    
+
     setAccountLists((currentLists) => {
       const source = "naughty";
       const destination = "nice";
@@ -195,7 +201,7 @@ export const Journey2026 = ({
       const updatedNaughty = currentLists[source].filter(
         (entry) => entry !== accountName,
       );
-      
+
       return { nice: updatedNice, naughty: updatedNaughty };
     });
 
@@ -205,15 +211,15 @@ export const Journey2026 = ({
   };
 
   const increment = () => {
-    if (handleEnd && index === storyArray.length - 1) {
+    if (handleEnd && index === FINAL_STORY_INDEX) {
       handleEnd();
     }
     goNext();
   };
 
-  const isFallbackStory = index >= storyArray.length;
+  const isFallbackStory = index > FINAL_STORY_INDEX;
   const currentStep = isFallbackStory ? (
-    <Story story="More 2026 story coming soon." hideButton />
+    <Story story="Another successful year at the North Pole!" hideButton />
   ) : (
     storyArray[index]
   );
@@ -235,8 +241,28 @@ export const Journey2026 = ({
     }
 
     // After terminal invitation, don't allow advancing stories until all NAUGHTY accounts are redeemed
-    if (index > terminalInvitationStepIndex && accountLists.naughty.length > 0) {
+    if (
+      index > TERMINAL_INVITATION_STEP_INDEX &&
+      accountLists.naughty.length > 0
+    ) {
       return;
+    }
+
+    // Play deckTheHalls on the final story
+    if (index === FINAL_STORY_INDEX) {
+      console.log("At FINAL_STORY_INDEX", {
+        audioRefs: !!audioRefs,
+        deckTheHalls: !!audioRefs?.deckTheHalls,
+        current: !!audioRefs?.deckTheHalls?.current,
+        playSong: !!playSong,
+      });
+      if (audioRefs?.deckTheHalls?.current && playSong) {
+        const currentSong = Array.from(Object.values(audioRefs))
+          .map((ref) => ref.current)
+          .find((audio) => audio && !audio.paused);
+
+        playSong(audioRefs.deckTheHalls.current, currentSong || undefined);
+      }
     }
 
     increment();
@@ -282,7 +308,9 @@ export const Journey2026 = ({
                 prev.includes(accountName) ? prev : [...prev, accountName],
               );
             }}
-            remainingUnplayedAccounts={isFinalRedemptionStep ? accountsThatHaventPlayed : undefined}
+            remainingUnplayedAccounts={
+              isFinalRedemptionStep ? accountsThatHaventPlayed : undefined
+            }
             autoLaunchAccount={undefined}
           />
         </div>

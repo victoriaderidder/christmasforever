@@ -13,11 +13,11 @@ export const ALL_ACCOUNT_NAMES = [
   ...NICE_LIST_ENTRIES,
 ];
 
-export const getFinalRedemptionStepIndex = (
-  storyArrayLength: number,
-): number => {
-  return storyArrayLength - 2;
-};
+export const ADMIN_TERMINAL_STEP_INDEX = 6;
+export const NAUGHTY_NAME_STORY_INDEX = 7;
+export const TERMINAL_INVITATION_STEP_INDEX = 16;
+export const FINAL_REDEMPTION_STEP_INDEX = 19;
+export const FINAL_STORY_INDEX = 20;
 
 export const buildJourney2026Steps = ({
   onChoiceComplete,
@@ -204,4 +204,16 @@ export const buildJourney2026Steps = ({
   <Story story="This is great news!" />,
   <Story story="There's just one more thing I need..." />,
   <Story story="I see..." />,
+  <Story story="Maybe Christmas, perhaps, doesn't come from AI." />,
+  <Story story="Maybe Christmas, perhaps, needs a human touch!" />,
+  <Title title="> GoodWill Toward Men." />,
+  <Story story="CLAUSE has shut itself off." />,
+  <Story story="You may have conflicting feelings about this." />,
+  <Story story="Given that you created it." />,
+  <Story story="Perhaps your next invention will be better conceived?" />,
+  <Title title="> Santa Lizzy." />,
+  <Story story="Congratulations on getting off the Naughty List!" />,
+  <Story story="Bet you never thought you'd be there." />,
+  <Story story="Anyway, CLAUSE did a surprisingly good job keeping things running." />,
+  <Story story="It looks like Christmas will happen as scheduled." />,
 ];
