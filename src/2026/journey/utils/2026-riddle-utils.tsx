@@ -12,11 +12,11 @@ export const NICE_LIST_ENTRIES = [
 export const buildJourney2026Steps = ({
   onChoiceComplete,
   naughtyNameSaveAttemptedBy,
-  redeemedNaughtyAccountName = null,
+  redeemedAccounts = [],
 }: {
   onChoiceComplete: () => void;
   naughtyNameSaveAttemptedBy: string | null;
-  redeemedNaughtyAccountName?: string | null;
+  redeemedAccounts?: string[];
 }): ReactNode[] => [
   <Title title="Hi! I'm CLAUSE!" />,
   <Story story="Your friendly North Pole AI assistant!" />,
@@ -190,11 +190,5 @@ export const buildJourney2026Steps = ({
   <Story story="The Naughty List is really filling up lately." />,
   <Story story="I'm considering offering opportunities to become NICE." />,
   <Story story="Interested parties should open the terminal at their earliest convenience." />,
-  <Story
-    story={
-      redeemedNaughtyAccountName
-        ? `${redeemedNaughtyAccountName} completed their redemption challenge and earned a place back on the NICE LIST.`
-        : "placeholder"
-    }
-  />,
+  <Story story="Hi everyone" />,
 ];

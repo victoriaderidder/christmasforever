@@ -36,10 +36,7 @@ export const Journey2026 = ({
     naughty: NAUGHTY_LIST_ENTRIES,
     nice: NICE_LIST_ENTRIES,
   });
-  const [
-    redeemedNaughtyAccountName,
-    setRedeemedNaughtyAccountName,
-  ] = useState<string | null>(null);
+  const [redeemedAccounts, setRedeemedAccounts] = useState<string[]>([]);
   const [naughtyNameSaveAttemptedBy, setNaughtyNameSaveAttemptedBy] = useState<
     string | null
   >(null);
@@ -48,7 +45,7 @@ export const Journey2026 = ({
   const storyArray = buildJourney2026Steps({
     onChoiceComplete: goNext,
     naughtyNameSaveAttemptedBy,
-    redeemedNaughtyAccountName,
+    redeemedAccounts,
   });
   const isInitialAdminStep = index === ADMIN_TERMINAL_STEP_INDEX;
   const shouldShowAdminTerminal = isInitialAdminStep || hasMountedAdminTerminal;
@@ -130,8 +127,17 @@ export const Journey2026 = ({
   };
 
   const handleNaughtyRedemptionComplete = (accountName: string) => {
-    setRedeemedNaughtyAccountName(accountName);
+    const updatedRedeemed = [...redeemedAccounts, accountName];
+    setRedeemedAccounts(updatedRedeemed);
     moveAccountToList(accountName, "nice");
+    
+    const allNaughtyRedeemed = updatedRedeemed.length === NAUGHTY_LIST_ENTRIES.length;
+    
+    if (allNaughtyRedeemed) {
+      setHasMountedAdminTerminal(true);
+      setAdminTerminalOpen(false);
+      navigate(`/2026/${index + 1}`);
+    }
   };
 
   const increment = () => {
@@ -188,6 +194,9 @@ export const Journey2026 = ({
             }
             onNaughtyRedemptionComplete={handleNaughtyRedemptionComplete}
             onNaughtyNameSave={handleNaughtyNameSave}
+            onDevNaughty={(accountName) =>
+              moveAccountToList(accountName, "naughty")
+            }
           />
         </div>
       )}

@@ -7,6 +7,7 @@ import {
 import ElfwardSleighRepairPuzzle from "./elfward-sleigh-repair-puzzle.component";
 import LaBefellenaWordle from "./la-befellena-wordle.component";
 import SantaLizzyCookieClicker from "./santa-lizzy-cookie-clicker.component";
+import OperationClauseAudit from "./operation-clause-audit.component";
 
 interface AdminTerminalProps {
   onMinimize?: () => void;
@@ -16,6 +17,7 @@ interface AdminTerminalProps {
   showGoodwillNaughtyListDevOption: boolean;
   onNaughtyRedemptionComplete: (accountName: string) => void;
   onNaughtyNameSave: (accountName: string) => void;
+  onDevNaughty: (accountName: string) => void;
 }
 
 type Account =
@@ -43,8 +45,8 @@ const accounts: Account[] = [
   {
     name: "Mysterious Teddy Bear",
     access: "nice",
-    accessCode: "placeholder",
-    hint: "a placeholder text",
+    accessCode: "four",
+    hint: "how many letters are in the answer to this question?",
   },
 ];
 
@@ -127,6 +129,7 @@ const AdminTerminal = ({
   showGoodwillNaughtyListDevOption,
   onNaughtyRedemptionComplete,
   onNaughtyNameSave,
+  onDevNaughty,
 }: AdminTerminalProps) => {
   const [screen, setScreen] = useState<
     | "accounts"
@@ -135,6 +138,7 @@ const AdminTerminal = ({
     | "sleigh-repair"
     | "wordle"
     | "cookie-grid"
+    | "operation-clause-audit"
   >("accounts");
   const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
   const [message, setMessage] = useState("");
@@ -146,6 +150,7 @@ const AdminTerminal = ({
   const [command, setCommand] = useState("");
   const [lines, setLines] = useState<string[]>([]);
   const [redemptionExitRequired, setRedemptionExitRequired] = useState(false);
+  const [solvingRiddle, setSolvingRiddle] = useState(false);
   const [fileContents, setFileContents] = useState(createDefaultFileContents);
   const [fileDraft, setFileDraft] = useState("");
   const [fileSaveStatus, setFileSaveStatus] = useState("");
@@ -247,6 +252,7 @@ const AdminTerminal = ({
     setSelectedAccount(account);
     setAccessCode("");
     setMessage("");
+
     if (isNaughtyAccount) {
       setLines([
         `LIMITED ACCESS: ${account.name}`,
@@ -329,15 +335,49 @@ const AdminTerminal = ({
       return;
     }
 
+    if (solvingRiddle) {
+      const answer = submittedCommand.toLowerCase().trim();
+      if (answer === "blitzen") {
+        setLines((currentLines) => [
+          ...currentLines,
+          `$ ${submittedCommand}`,
+          "Correct! Blitzen was the missing reindeer.",
+        ]);
+        setSolvingRiddle(false);
+        completeRedemption();
+      } else {
+        setLines((currentLines) => [
+          ...currentLines,
+          `$ ${submittedCommand}`,
+          "Incorrect. Try again.",
+        ]);
+      }
+      return;
+    }
+
     if (
       process.env.NODE_ENV === "development" &&
       submittedCommand.toLowerCase() === "dev nice"
     ) {
+      setLines((currentLines) => [...currentLines, `$ ${submittedCommand}`]);
+      completeRedemption();
+      return;
+    }
+
+    if (
+      process.env.NODE_ENV === "development" &&
+      submittedCommand.toLowerCase() === "dev naughty"
+    ) {
       setLines((currentLines) => [
         ...currentLines,
         `$ ${submittedCommand}`,
+        "You are now on the NAUGHTY LIST.",
+        'Type "help" to list available commands.',
       ]);
-      completeRedemption();
+      setOpenedFile(null);
+      setFileDraft("");
+      setFileSaveStatus("");
+      onDevNaughty(selectedAccount.name);
       return;
     }
 
@@ -355,18 +395,34 @@ const AdminTerminal = ({
       if (naughtyCommand === "redemption") {
         const isSantaLizzy = selectedAccount.name === "Santa Lizzy";
         const isLaBefellena = selectedAccount.name === "La Befellena";
-        const redemptionGame = isSantaLizzy
-          ? "cookie-grid"
-          : isLaBefellena
-            ? "wordle"
+        const isTeddyBear = selectedAccount.name === "Mysterious Teddy Bear";
+        
+        if (isLaBefellena) {
+          setSolvingRiddle(true);
+          setLines((currentLines) => [
+            ...currentLines,
+            `$ ${submittedCommand}`,
+            "",
+            "RIDDLE:",
+            "D, D, P, V, C, C, D, ?, R",
+            "",
+            "What is the missing letter?",
+          ]);
+          return;
+        }
+        
+        const redemptionGame = isTeddyBear
+          ? "operation-clause-audit"
+          : isSantaLizzy
+            ? "cookie-grid"
             : "sleigh-repair";
         setLines((currentLines) => [
           ...currentLines,
           `$ ${submittedCommand}`,
-          isSantaLizzy
-            ? "Starting cookie identification sequence..."
-            : isLaBefellena
-              ? "Starting Wordle..."
+          isTeddyBear
+            ? "Initiating Operation Clause Audit..."
+            : isSantaLizzy
+              ? "Starting cookie identification sequence..."
               : "Starting sleigh repair sequence...",
         ]);
         setScreen(redemptionGame);
@@ -383,6 +439,34 @@ const AdminTerminal = ({
         ...response,
       ]);
       return;
+    }
+
+    if (selectedAccount && selectedAccount.access === "nice") {
+      const niceCommand = submittedCommand.toLowerCase();
+      if (niceCommand === "help") {
+        setLines((currentLines) => [
+          ...currentLines,
+          `$ ${submittedCommand}`,
+          "redemption: Complete a challenge.",
+        ]);
+        return;
+      }
+
+      if (niceCommand === "redemption") {
+        const isGoodwill = selectedAccount.name === "GoodWill Toward Men";
+        const redemptionGame = isGoodwill ? "wordle" : "terminal";
+        setLines((currentLines) => [
+          ...currentLines,
+          `$ ${submittedCommand}`,
+          isGoodwill
+            ? "Starting Wordle..."
+            : "No challenge available for this account.",
+        ]);
+        if (isGoodwill) {
+          setScreen(redemptionGame);
+        }
+        return;
+      }
     }
 
     if (submittedCommand.toLowerCase() === "clear") {
@@ -430,9 +514,7 @@ const AdminTerminal = ({
         "nice-list.db": `NICE\n${niceAccountNames.join("\n")}`,
       };
       setFileDraft(
-        file
-          ? currentListContents[file.name] ?? fileContents[file.name]
-          : "",
+        file ? (currentListContents[file.name] ?? fileContents[file.name]) : "",
       );
       setFileSaveStatus("");
       return;
@@ -513,7 +595,9 @@ const AdminTerminal = ({
                 ? "WORDLE"
                 : screen === "cookie-grid"
                   ? "COOKIE IDENTIFICATION"
-                  : screen === "terminal"
+                  : screen === "operation-clause-audit"
+                    ? "FORENSIC AUDIT"
+                    : screen === "terminal"
                     ? selectedAccountIsNaughty
                       ? "LIMITED ACCESS"
                       : "ADMIN ACCESS"
@@ -553,6 +637,11 @@ const AdminTerminal = ({
           <div className={styles.screen}>
             <SantaLizzyCookieClicker onComplete={completeRedemption} />
           </div>
+        ) : screen === "operation-clause-audit" && selectedAccount ? (
+          <OperationClauseAudit
+            accountName={selectedAccount.name}
+            onComplete={completeRedemption}
+          />
         ) : screen === "terminal" && selectedAccount ? (
           <div className={styles.screen} ref={terminalScreenRef}>
             <div className={styles.output} role="log" aria-live="polite">
@@ -562,7 +651,8 @@ const AdminTerminal = ({
                   className={
                     line === "ACCESS DENIED."
                       ? styles.message
-                      : line === "You are now on the NICE LIST! Congratulations!"
+                      : line ===
+                          "You are now on the NICE LIST! Congratulations!"
                         ? styles.redemptionMessage
                         : undefined
                   }
