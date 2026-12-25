@@ -1,8 +1,9 @@
 {
   "files": {
-    "main.css": "/christmasforever/static/css/main.cc03e39e.css",
-    "main.js": "/christmasforever/static/js/main.71fcd624.js",
+    "main.css": "/christmasforever/static/css/main.f509ee18.css",
+    "main.js": "/christmasforever/static/js/main.2dc7a7e2.js",
     "static/media/jazz.mp3": "/christmasforever/static/media/jazz.41bf468961746e168fa9.mp3",
+    "static/media/8bitkrampus.mp3": "/christmasforever/static/media/8bitkrampus.ba1f9825d1efe5f7a7ed.mp3",
     "static/media/wizardsinwinter.mp3": "/christmasforever/static/media/wizardsinwinter.b6d6e46cc5c2d96147e2.mp3",
     "static/media/lastchristmas.mp3": "/christmasforever/static/media/lastchristmas.87e4cb2ed0b124358d2d.mp3",
     "static/media/hotchocolate.mp3": "/christmasforever/static/media/hotchocolate.0b123aee1767086c71d3.mp3",
@@ -12,6 +13,7 @@
     "static/media/whitechristmas.mp3": "/christmasforever/static/media/whitechristmas.5299d06fdf07c014bed2.mp3",
     "static/media/circus.mp3": "/christmasforever/static/media/circus.1f7229d4672431798f84.mp3",
     "static/media/jinglebellrock.mp3": "/christmasforever/static/media/jinglebellrock.ad82f82a39847efefeec.mp3",
+    "static/media/8bitchristmasevesarajevo.mp3": "/christmasforever/static/media/8bitchristmasevesarajevo.02583b1bbf4576a27a12.mp3",
     "static/media/silentnight.mp3": "/christmasforever/static/media/silentnight.935ac8e1ea29fab6e1c1.mp3",
     "static/media/chipmunksong.mp3": "/christmasforever/static/media/chipmunksong.bf8b379640f79e631785.mp3",
     "static/media/deckthehalls.mp3": "/christmasforever/static/media/deckthehalls.73e37a6c461e22ed1751.mp3",
@@ -28,11 +30,11 @@
     "static/media/squares.png": "/christmasforever/static/media/squares.6e2a4ec6e0ebd45cef47.png",
     "static/media/number2.jpeg": "/christmasforever/static/media/number2.5eeb003ecdb691abc7fc.jpeg",
     "index.html": "/christmasforever/index.html",
-    "main.cc03e39e.css.map": "/christmasforever/static/css/main.cc03e39e.css.map",
-    "main.71fcd624.js.map": "/christmasforever/static/js/main.71fcd624.js.map"
+    "main.f509ee18.css.map": "/christmasforever/static/css/main.f509ee18.css.map",
+    "main.2dc7a7e2.js.map": "/christmasforever/static/js/main.2dc7a7e2.js.map"
   },
   "entrypoints": [
-    "static/css/main.cc03e39e.css",
-    "static/js/main.71fcd624.js"
+    "static/css/main.f509ee18.css",
+    "static/js/main.2dc7a7e2.js"
   ]
 }
