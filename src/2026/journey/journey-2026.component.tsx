@@ -315,19 +315,6 @@ export const Journey2026 = ({
           />
         </div>
       )}
-      {index >= NAUGHTY_NAME_STORY_INDEX && !isAdminTerminalVisible && (
-        <button
-          className={terminalStyles.terminalLauncher}
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            setHasMountedAdminTerminal(true);
-            setAdminTerminalOpen(true);
-          }}
-        >
-          Open Admin Terminal
-        </button>
-      )}
       {index >= NAUGHTY_NAME_STORY_INDEX && (
         <button
           ref={theListLauncherRef}
